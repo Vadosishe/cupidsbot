@@ -1,3 +1,4 @@
 ﻿*.html linguist-vendored
 *.css linguist-vendored
 app/admin/templates/** linguist-vendored
+app/templates/** linguist-vendored
