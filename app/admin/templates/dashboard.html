@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Аналитика и Дашборд — CupidBot{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center flex-wrap gap-4">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight">Панель управления аналитикой</h1>
+            <p class="text-gray-400 text-sm mt-1">Отслеживание активности бота и источников трафика</p>
+        </div>
+        
+        <!-- Controls Group -->
+        <div class="flex items-center space-x-4 flex-wrap gap-4">
+            <!-- Tavio API Balance -->
+            <div class="flex items-center space-x-3 bg-gray-900 bg-opacity-40 p-4 rounded-xl border border-gray-800">
+                <div class="p-2 rounded-lg bg-pink-500 bg-opacity-10 text-pink-500">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <div class="text-right">
+                    <span class="block text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Баланс Tavio API</span>
+                    {% if tavio_error %}
+                    <span class="text-xs font-bold text-red-400" title="{{ tavio_error }}">{{ tavio_error }}</span>
+                    {% else %}
+                    <span class="text-sm font-bold text-white">${{ "%.2f"|format(tavio_balance) if tavio_balance is not none else '0.00' }}</span>
+                    <span class="block text-[9px] text-gray-400 font-medium">{{ tavio_credits }} кр.</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Db maintenance controls -->
+            <div class="flex items-center space-x-3 bg-gray-900 bg-opacity-40 p-4 rounded-xl border border-gray-800">
+                <div class="text-right">
+                    <span class="block text-xs text-gray-500 uppercase tracking-wider font-semibold">Размер базы данных</span>
+                    <span class="text-lg font-bold text-pink-400">{{ db_size_mb }} МБ</span>
+                </div>
+                <div class="border-l border-gray-800 h-8 mx-2"></div>
+                <div class="flex space-x-2">
+                    <form action="/admin/config/reset-sessions" method="POST" onsubmit="return confirm('Вы уверены, что хотите сбросить все активные сессии пользователей и удалить загруженные фото?');">
+                        <button type="submit" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-lg text-xs font-semibold border border-gray-700 transition" title="Сбросить зависшие сессии">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Сбросить сессии
+                        </button>
+                    </form>
+                    <form action="/admin/config/purge-history" method="POST" onsubmit="return confirm('Вы уверены, что хотите полностью стереть всю историю ИИ-оценок из базы данных?');">
+                        <button type="submit" class="bg-red-950 bg-opacity-40 hover:bg-opacity-60 text-red-200 px-3 py-2 rounded-lg text-xs font-semibold border border-red-900 transition" title="Стереть историю оценок">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Очистить логи
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="p-6 rounded-2xl glass-card flex items-center space-x-5">
+            <div class="p-4 rounded-xl bg-pink-500 bg-opacity-10 text-pink-500">
+                <i class="fa-solid fa-users text-2xl"></i>
+            </div>
+            <div>
+                <span class="block text-gray-400 text-xs font-semibold uppercase tracking-wider">Всего Лидов (БД)</span>
+                <span class="text-3xl font-bold text-white">{{ total_users }}</span>
+            </div>
+        </div>
+        
+        <div class="p-6 rounded-2xl glass-card flex items-center space-x-5">
+            <div class="p-4 rounded-xl bg-green-500 bg-opacity-10 text-green-500">
+                <i class="fa-solid fa-user-check text-2xl"></i>
+            </div>
+            <div>
+                <span class="block text-gray-400 text-xs font-semibold uppercase tracking-wider">Активные в боте</span>
+                <span class="text-3xl font-bold text-white">{{ active_users }}</span>
+            </div>
+        </div>
+        
+        <div class="p-6 rounded-2xl glass-card flex items-center space-x-5">
+            <div class="p-4 rounded-xl bg-red-500 bg-opacity-10 text-red-500">
+                <i class="fa-solid fa-user-slash text-2xl"></i>
+            </div>
+            <div>
+                <span class="block text-gray-400 text-xs font-semibold uppercase tracking-wider">Заблокировали бота</span>
+                <span class="text-3xl font-bold text-white">{{ unsubscribed_users }}</span>
+            </div>
+        </div>
+        
+        <div class="p-6 rounded-2xl glass-card flex items-center space-x-5">
+            <div class="p-4 rounded-xl bg-purple-500 bg-opacity-10 text-purple-500">
+                <i class="fa-solid fa-wand-magic-sparkles text-2xl"></i>
+            </div>
+            <div>
+                <span class="block text-gray-400 text-xs font-semibold uppercase tracking-wider">Оценок проведено</span>
+                <span class="text-3xl font-bold text-white">{{ total_analyses }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Traffic Sources & Analytics -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Table Traffic Sources -->
+        <div class="lg:col-span-2 p-6 rounded-2xl glass-card">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fa-solid fa-route mr-2 text-pink-500"></i> Аналитика источников трафика (UTM / Referrals)
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-800 text-gray-400 uppercase tracking-wider text-xs font-semibold">
+                            <th class="py-3 px-4">Источник перехода</th>
+                            <th class="py-3 px-4 text-right">Пользователей пришло</th>
+                            <th class="py-3 px-4 text-right">Конверсия</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800 text-gray-300">
+                        {% for source, count in sources.items() %}
+                        <tr class="hover:bg-gray-800 hover:bg-opacity-20 transition">
+                            <td class="py-3.5 px-4 font-semibold text-white">
+                                {% if source == 'direct' %}
+                                <span class="bg-gray-800 text-gray-300 text-xs px-2.5 py-1 rounded-full border border-gray-700">Прямой вход / Ссылки</span>
+                                {% else %}
+                                <span class="bg-pink-950 bg-opacity-50 text-pink-200 text-xs px-2.5 py-1 rounded-full border border-pink-900">{{ source }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-4 text-right font-bold text-white">{{ count }}</td>
+                            <td class="py-3.5 px-4 text-right">
+                                <div class="inline-block w-24 bg-gray-800 rounded-full h-2 overflow-hidden mr-2">
+                                    <div class="bg-pink-500 h-full" style="width: {{ (count / total_users * 100) if total_users > 0 else 0 }}%;"></div>
+                                </div>
+                                <span class="font-bold text-gray-400 text-xs">
+                                    {{ "%.1f"|format(count / total_users * 100) if total_users > 0 else 0 }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="py-6 text-center text-gray-500">Нет данных об источниках трафика</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Info Card -->
+        <div class="p-6 rounded-2xl glass-card flex flex-col justify-between">
+            <div>
+                <h2 class="text-xl font-bold mb-4 flex items-center text-purple-400">
+                    <i class="fa-solid fa-circle-question mr-2"></i> Как работает трекинг?
+                </h2>
+                <div class="space-y-4 text-sm text-gray-300">
+                    <p>
+                        Чтобы отслеживать рекламу в пабликах или соцсетях, создавайте реферальные ссылки для бота следующего вида:
+                    </p>
+                    <div class="bg-gray-950 bg-opacity-80 p-3.5 rounded-xl border border-gray-800 text-xs font-mono select-all text-pink-300">
+                        t.me/your_bot_username?start=utm_name
+                    </div>
+                    <p>
+                        Бот автоматически считает всех, кто перешел по ссылке с параметром <code class="text-pink-400 bg-pink-950 bg-opacity-30 px-1 py-0.5 rounded">start=...</code>, и отображает их источники здесь.
+                    </p>
+                    <p class="text-xs text-gray-400">
+                        Вы также можете делать таргетированную рассылку по конкретным источникам трафика во вкладке «Рассылка».
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-6 mt-6">
+                <a href="/admin/broadcast" class="w-full flex items-center justify-center py-3 rounded-xl glow-button text-sm font-semibold text-white">
+                    <i class="fa-solid fa-paper-plane mr-2 text-xs"></i> Создать рассылку
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

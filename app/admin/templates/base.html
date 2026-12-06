@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Панель управления CupidBot{% endblock %}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #1e1b29 0%, #0c0a0f 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-nav {
+            background: rgba(12, 10, 15, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glow-button {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+            transition: all 0.3s ease;
+        }
+        .glow-button:hover {
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.6);
+            transform: translateY(-1px);
+        }
+        .glow-pink {
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+    <!-- Navbar -->
+    {% if admin %}
+    <nav class="glass-nav sticky top-0 z-50 w-full py-4 px-6 md:px-12 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <span class="text-2xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent glow-pink">
+                <i class="fa-solid fa-heart-pulse mr-2"></i>CupidBot Admin
+            </span>
+        </div>
+        
+        <div class="hidden md:flex space-x-8 text-sm font-medium">
+            <a href="/admin/dashboard" class="hover:text-pink-400 transition {% if request.url.path == '/admin/dashboard' %}text-pink-500 font-semibold{% endif %}">
+                <i class="fa-solid fa-chart-pie mr-1"></i>Аналитика
+            </a>
+            <a href="/admin/config" class="hover:text-pink-400 transition {% if request.url.path == '/admin/config' %}text-pink-500 font-semibold{% endif %}">
+                <i class="fa-solid fa-sliders mr-1"></i>Промпты и Тексты
+            </a>
+            <a href="/admin/broadcast" class="hover:text-pink-400 transition {% if request.url.path == '/admin/broadcast' %}text-pink-500 font-semibold{% endif %}">
+                <i class="fa-solid fa-paper-plane mr-1"></i>Рассылка
+            </a>
+            <a href="/admin/history" class="hover:text-pink-400 transition {% if request.url.path == '/admin/history' %}text-pink-500 font-semibold{% endif %}">
+                <i class="fa-solid fa-history mr-1"></i>История оценок
+            </a>
+            <a href="/admin/users" class="hover:text-pink-400 transition {% if request.url.path == '/admin/users' %}text-pink-500 font-semibold{% endif %}">
+                <i class="fa-solid fa-users mr-1"></i>Пользователи
+            </a>
+            <a href="/admin/templates" class="hover:text-pink-400 transition {% if request.url.path == '/admin/templates' %}text-pink-500 font-semibold{% endif %}">
+                <i class="fa-solid fa-code mr-1"></i>Шаблоны PDF
+            </a>
+            {% if admin.role == 'super_admin' %}
+            <a href="/admin/admins" class="hover:text-pink-400 transition {% if request.url.path == '/admin/admins' %}text-pink-500 font-semibold{% endif %}">
+                <i class="fa-solid fa-user-shield mr-1"></i>Администраторы
+            </a>
+            {% endif %}
+        </div>
+        
+        <div class="flex items-center space-x-4">
+            <span class="text-xs text-gray-400 bg-gray-800 bg-opacity-50 px-3 py-1.5 rounded-full border border-gray-700">
+                <i class="fa-solid fa-user mr-1 text-pink-400"></i>{{ admin.email }} ({{ 'Супер-админ' if admin.role == 'super_admin' else 'Админ' }})
+            </span>
+            <a href="/admin/logout" class="text-gray-400 hover:text-red-400 transition text-sm">
+                <i class="fa-solid fa-right-from-bracket"></i> Выйти
+            </a>
+        </div>
+    </nav>
+    
+    <!-- Mobile Navigation Menu -->
+    <div class="md:hidden glass-nav flex justify-around py-3 text-xs w-full sticky top-[64px] z-40 border-t border-gray-800">
+        <a href="/admin/dashboard" class="flex flex-col items-center hover:text-pink-400 {% if request.url.path == '/admin/dashboard' %}text-pink-500{% endif %}">
+            <i class="fa-solid fa-chart-pie mb-1"></i>Статистика
+        </a>
+        <a href="/admin/config" class="flex flex-col items-center hover:text-pink-400 {% if request.url.path == '/admin/config' %}text-pink-500{% endif %}">
+            <i class="fa-solid fa-sliders mb-1"></i>Настройки
+        </a>
+        <a href="/admin/broadcast" class="flex flex-col items-center hover:text-pink-400 {% if request.url.path == '/admin/broadcast' %}text-pink-500{% endif %}">
+            <i class="fa-solid fa-paper-plane mb-1"></i>Рассылка
+        </a>
+        <a href="/admin/history" class="flex flex-col items-center hover:text-pink-400 {% if request.url.path == '/admin/history' %}text-pink-500{% endif %}">
+            <i class="fa-solid fa-history mb-1"></i>История
+        </a>
+        <a href="/admin/users" class="flex flex-col items-center hover:text-pink-400 {% if request.url.path == '/admin/users' %}text-pink-500{% endif %}">
+            <i class="fa-solid fa-users mb-1"></i>Юзеры
+        </a>
+        <a href="/admin/templates" class="flex flex-col items-center hover:text-pink-400 {% if request.url.path == '/admin/templates' %}text-pink-500{% endif %}">
+            <i class="fa-solid fa-code mb-1"></i>Шаблоны
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Content Area -->
+    <main class="flex-grow container mx-auto px-4 md:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="text-center py-6 text-xs text-gray-500 border-t border-gray-900 mt-12">
+        &copy; 2026 Cupid Dating Bot. Crafted for Premium Lead Acquisition.
+    </footer>
+</body>
+</html>

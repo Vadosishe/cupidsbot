@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+exec9.json
+db_exec_raw.txt
+user_workflow_raw.txt
+current_workflow.json
+updated_workflow.json
+user_workflow_raw.json
+.vscode/
+.idea/
+venv/
+env/
+*.pdf
+cleaned_json.json
+out.txt
+worker_logs.txt

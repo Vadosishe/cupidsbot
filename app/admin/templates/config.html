@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}Промпты и Системные тексты — CupidBot{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Настройки текстов и ИИ-модели</h1>
+        <p class="text-gray-400 text-sm mt-1">Здесь вы можете изменить системные сообщения бота, промпты ИИ и выбрать активную нейросеть</p>
+    </div>
+    
+    {% if request.query_params.get('success') %}
+    <div class="p-4 rounded-xl bg-green-500 bg-opacity-10 border border-green-500/25 text-green-400 text-sm flex items-center">
+        <i class="fa-solid fa-circle-check mr-2"></i>
+        {% if request.query_params.get('success') == '1' %}
+            Настройки успешно сохранены!
+        {% elif request.query_params.get('success') == 'meme_uploaded' %}
+            Мем успешно загружен!
+        {% elif request.query_params.get('success') == 'meme_deleted' %}
+            Мем успешно удален!
+        {% else %}
+            Операция выполнена успешно!
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Configuration Form -->
+        <div class="lg:col-span-2 space-y-6">
+            <form action="/admin/config" method="POST" class="p-6 rounded-2xl glass-card space-y-6">
+                <!-- AI Model Selection -->
+                <div>
+                    <label for="active_model" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Активная модель ИИ</label>
+                    <select name="active_model" id="active_model" 
+                            class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition">
+                        {% for model in tavio_models %}
+                        <option value="{{ model }}" {% if model == active_model %}selected{% endif %}>{{ model }}</option>
+                        {% endfor %}
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Список моделей подтягивается динамически от вашего провайдера Tavio.</p>
+                </div>
+                
+                <!-- Welcome Message -->
+                <div>
+                    <label for="welcome_message" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Приветственное сообщение бота (/start)</label>
+                    <textarea name="welcome_message" id="welcome_message" rows="8" required
+                              class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition font-mono">{{ welcome_message }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Поддерживает Telegram Markdown разметку.</p>
+                </div>
+                
+                <!-- System Prompt -->
+                <div>
+                    <label for="system_prompt" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Системный промпт ИИ (System Prompt)</label>
+                    <textarea name="system_prompt" id="system_prompt" rows="18" required
+                              class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition font-mono">{{ system_prompt }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Тщательно прописанный промпт ИИ, который принимает скриншоты анкеты и генерирует вердикт.</p>
+                </div>
+                
+                <!-- Divider / Section Header -->
+                <div class="border-t border-gray-800 pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-pink-500 mb-4 flex items-center">
+                        <i class="fa-solid fa-bell mr-2"></i> Настройки автодожима (напоминаний)
+                    </h3>
+                </div>
+
+                <!-- Enable Reminders Toggle -->
+                <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                    <div>
+                        <span class="block text-sm font-semibold text-white">Включить автоматические напоминания</span>
+                        <span class="block text-xs text-gray-500 mt-0.5">Если выключено, бот перестанет отправлять автодожимы пользователям</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="reminders_enabled" value="true" class="sr-only peer" {% if reminders_enabled == "true" %}checked{% endif %}>
+                        <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Nudge 1 -->
+                    <div class="p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850 space-y-4">
+                        <h4 class="text-sm font-bold text-gray-300 flex items-center">
+                            <span class="w-5 h-5 rounded-full bg-pink-500 bg-opacity-20 text-pink-500 text-xs flex items-center justify-center font-bold mr-2">1</span>
+                            Напоминание №1 (нет фотографий)
+                        </h4>
+                        <div>
+                            <label for="nudge1_hours" class="block text-xs font-semibold text-gray-400 mb-1">Интервал отправки (в часах)</label>
+                            <input type="number" name="nudge1_hours" id="nudge1_hours" value="{{ nudge1_hours }}" min="1" max="72" required
+                                   class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-sm text-white outline-none focus:border-pink-500 transition">
+                        </div>
+                        <div>
+                            <label for="nudge1_text" class="block text-xs font-semibold text-gray-400 mb-1">Шаблон сообщения</label>
+                            <textarea name="nudge1_text" id="nudge1_text" rows="5" required
+                                      class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white outline-none focus:border-pink-500 transition font-mono">{{ nudge1_text }}</textarea>
+                            <p class="text-[10px] text-gray-500 mt-1"><i class="fa-solid fa-circle-info mr-1"></i> Поддерживает `{name}` для подстановки имени.</p>
+                        </div>
+                    </div>
+
+                    <!-- Nudge 2 -->
+                    <div class="p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850 space-y-4">
+                        <h4 class="text-sm font-bold text-gray-300 flex items-center">
+                            <span class="w-5 h-5 rounded-full bg-purple-500 bg-opacity-20 text-purple-500 text-xs flex items-center justify-center font-bold mr-2">2</span>
+                            Напоминание №2 (есть фото, нет /analyze)
+                        </h4>
+                        <div>
+                            <label for="nudge2_hours" class="block text-xs font-semibold text-gray-400 mb-1">Интервал отправки (в часах)</label>
+                            <input type="number" name="nudge2_hours" id="nudge2_hours" value="{{ nudge2_hours }}" min="1" max="72" required
+                                   class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-sm text-white outline-none focus:border-pink-500 transition">
+                        </div>
+                        <div>
+                            <label for="nudge2_text" class="block text-xs font-semibold text-gray-400 mb-1">Шаблон сообщения</label>
+                            <textarea name="nudge2_text" id="nudge2_text" rows="5" required
+                                      class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white outline-none focus:border-pink-500 transition font-mono">{{ nudge2_text }}</textarea>
+                            <p class="text-[10px] text-gray-500 mt-1"><i class="fa-solid fa-circle-info mr-1"></i> Поддерживает `{photo_count}` для подстановки фото.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Divider / Section Header for Subscription -->
+                <div class="border-t border-gray-800 pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-pink-500 mb-4 flex items-center">
+                        <i class="fa-solid fa-square-rss mr-2"></i> Проверка подписки на Telegram-канал
+                    </h3>
+                </div>
+
+                <!-- Enable Subscription Check Toggle -->
+                <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                    <div>
+                        <span class="block text-sm font-semibold text-white">Включить обязательную подписку</span>
+                        <span class="block text-xs text-gray-500 mt-0.5">Если включено, пользователи не смогут использовать бота без подписки</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="subscription_check_enabled" value="true" class="sr-only peer" {% if subscription_check_enabled == "true" %}checked{% endif %}>
+                        <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="tg_channel_id" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Telegram ID / Юзернейм канала</label>
+                        <input type="text" name="tg_channel_id" id="tg_channel_id" value="{{ tg_channel_id }}" required
+                               class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-3 px-4 text-sm text-white outline-none transition">
+                        <p class="text-[10px] text-gray-500 mt-1.5">Например: @your_channel или ID вроде -100123456789</p>
+                    </div>
+                    <div>
+                        <label for="tg_channel_link" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Ссылка на канал (для кнопки)</label>
+                        <input type="text" name="tg_channel_link" id="tg_channel_link" value="{{ tg_channel_link }}" required
+                               class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-3 px-4 text-sm text-white outline-none transition">
+                        <p class="text-[10px] text-gray-500 mt-1.5">Например: https://t.me/your_channel</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="subscription_check_message" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Сообщение о требовании подписки</label>
+                    <textarea name="subscription_check_message" id="subscription_check_message" rows="5" required
+                              class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition font-mono">{{ subscription_check_message }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Поддерживает `{channel_link}` для подстановки ссылки.</p>
+                </div>
+
+
+                <!-- Divider / Section Header for Free Report Settings -->
+                <div class="border-t border-gray-800 pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-pink-500 mb-4 flex items-center">
+                        <i class="fa-solid fa-file-pdf mr-2"></i> Настройки бесплатного отчета (Краткого разбора)
+                    </h3>
+                </div>
+
+                <!-- Free Report Hiding Toggles -->
+                <div class="space-y-4">
+                    <!-- Page 1 Toggles -->
+                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mt-4 mb-2">Страница 1 (Основные показатели)</div>
+                    
+                    <!-- Hide Verdict -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть вердикт Лукмакс</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, карточка с вердиктом, общим баллом и потенциалом роста будет скрыта</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_verdict" value="true" class="sr-only peer" {% if free_hide_verdict == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Summary -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть итоговое резюме</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, карточка с текущим/целевым архетипом, силой и рисками будет скрыта</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_summary" value="true" class="sr-only peer" {% if free_hide_summary == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Metrics -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть итоговые метрики</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, большая карточка с круговыми диаграммами метрик (PSL, SMV, LMS и др.) будет скрыта</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_metrics" value="true" class="sr-only peer" {% if free_hide_metrics == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Page 2 Toggles -->
+                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mt-6 mb-2">Страница 2 (Архетипы, Стиль и Советы)</div>
+
+                    <!-- Hide Archetypes -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть архетипы и позиционирование</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, блок доминирующих и вторичных архетипов будет скрыт</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_archetypes" value="true" class="sr-only peer" {% if free_hide_archetypes == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Negative Archetypes -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть негативные архетипы и риски</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, карточка рисков и негативного позиционирования будет скрыта</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_negative_archetypes" value="true" class="sr-only peer" {% if free_hide_negative_archetypes == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Style -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть стиль одежды</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, раздел стиля одежды не будет отображаться в PDF-отчете</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_style" value="true" class="sr-only peer" {% if free_hide_style == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Style Risks -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть риски стиля</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, карточка рисков и ошибок в стиле одежды будет скрыта</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_style_risks" value="true" class="sr-only peer" {% if free_hide_style_risks == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Recommendations -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть рекомендации для роста</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, блок с Топ-3 советами/рекомендациями по улучшению анкеты будет скрыт</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_recommendations" value="true" class="sr-only peer" {% if free_hide_recommendations == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Page 3 Toggles -->
+                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mt-6 mb-2">Страница 3 (Лукмаксинг и Фото)</div>
+
+                    <!-- Hide Looksmax Analysis -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть лукмаксинг анализ</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, подробный анализ лица, телосложения и зон роста будет скрыт</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_looksmax" value="true" class="sr-only peer" {% if free_hide_looksmax == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Hair / Norwood -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть анализ волос и Norwood</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, карточка шкалы Norwood и анализа густоты/качества волос будет скрыта</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_hair" value="true" class="sr-only peer" {% if free_hide_hair == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Photo Quality -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть качество и маркетинг фото</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, карточка оценки технических и lifestyle параметров фото будет скрыта</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_photo_quality" value="true" class="sr-only peer" {% if free_hide_photo_quality == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+
+                    <!-- Hide Dating Market -->
+                    <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                        <div>
+                            <span class="block text-sm font-semibold text-white">Скрыть отклик на рынке знакомств</span>
+                            <span class="block text-xs text-gray-500 mt-0.5">Если включено, блок оценки потенциала отклика (сильный/средний/слабый) будет скрыт</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="free_hide_dating_market" value="true" class="sr-only peer" {% if free_hide_dating_market == "true" %}checked{% endif %}>
+                            <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Divider / Section Header for Balances -->
+                <div class="border-t border-gray-800 pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-pink-500 mb-4 flex items-center">
+                        <i class="fa-solid fa-coins mr-2"></i> Лимиты и балансы пользователей
+                    </h3>
+                </div>
+
+                <!-- Enable Balance Limits Toggle -->
+                <div class="flex items-center justify-between p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850">
+                    <div>
+                        <span class="block text-sm font-semibold text-white">Включить лимиты по балансу</span>
+                        <span class="block text-xs text-gray-500 mt-0.5">Если включено, пользователи с балансом 0 не смогут делать новые разборы анкеты</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="enforce_balance_limits" value="true" class="sr-only peer" {% if enforce_balance_limits == "true" %}checked{% endif %}>
+                        <div class="w-11 h-6 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500 peer-checked:after:bg-white"></div>
+                    </label>
+                </div>
+
+                <div>
+                    <label for="default_user_balance" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Стартовый баланс новых пользователей (бесплатные разборы)</label>
+                    <input type="number" name="default_user_balance" id="default_user_balance" value="{{ default_user_balance }}" min="0" max="100" required
+                           class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-3 px-4 text-sm text-white outline-none transition">
+                    <p class="text-xs text-gray-500 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Количество разборов, начисляемое пользователю при первом запуске бота.</p>
+                </div>
+
+
+                <!-- Divider / Section Header for Memes -->
+                <div class="border-t border-gray-800 pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-pink-500 mb-4 flex items-center">
+                        <i class="fa-solid fa-images mr-2"></i> Пул мемов для автодожима
+                    </h3>
+                </div>
+
+                <div class="pb-6">
+                    <label for="meme_pool" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Ссылки на мемы (через запятую)</label>
+                    <textarea name="meme_pool" id="meme_pool" rows="4" placeholder="https://domain.com/meme1.jpg, https://domain.com/meme2.jpg"
+                              class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition font-mono">{{ meme_pool }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Вставьте ссылки на картинки через запятую. Если поле пустое, бот будет искать локальные файлы в `app/static/memes/`, а если и их нет — отправит просто текст.</p>
+                </div>
+
+                <!-- Divider / Section Header for Bot Messages -->
+                <div class="border-t border-gray-800 pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-pink-500 mb-4 flex items-center">
+                        <i class="fa-solid fa-message mr-2"></i> Сообщения бота (Кастомизация)
+                    </h3>
+                    <p class="text-xs text-gray-500 mb-4">Здесь вы можете изменить все сообщения, которые бот отправляет пользователям в различных ситуациях.</p>
+                </div>
+
+                <div class="space-y-4 pb-6">
+                    {% for msg in bot_messages %}
+                    <div class="p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850 space-y-2">
+                        <label for="msg_{{ msg.key }}" class="block text-xs font-semibold text-gray-300 flex items-center justify-between">
+                            <span>{{ msg.label }}</span>
+                            <span class="text-[10px] text-gray-500 font-mono">key: {{ msg.key }}</span>
+                        </label>
+                        <textarea name="{{ msg.key }}" id="msg_{{ msg.key }}" rows="3" required
+                                  class="w-full bg-gray-950 border border-gray-800 rounded-lg py-2 px-3 text-xs text-white outline-none focus:border-pink-500 transition font-mono">{{ msg.value }}</textarea>
+                        <p class="text-[10px] text-gray-500"><i class="fa-solid fa-circle-info mr-1"></i> {{ msg.description }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-3.5 rounded-xl font-semibold text-white glow-button">
+                    <i class="fa-solid fa-floppy-disk mr-2"></i> Сохранить изменения
+                </button>
+            </form>
+        </div>
+        
+        <!-- Sidebar Panel -->
+        <div class="space-y-6">
+            <!-- Memes Asset Manager -->
+            <div class="p-6 rounded-2xl glass-card">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fa-solid fa-images mr-2 text-pink-500"></i> Управление мемами
+                </h2>
+                <p class="text-xs text-gray-400 mb-4">Локальные картинки в папке `app/static/memes/` для случайной отправки в автодожиме.</p>
+                
+                <form action="/admin/memes/upload" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-400 mb-1.5">Загрузить новый файл</label>
+                        <input type="file" name="file" accept="image/*" required
+                               class="w-full bg-gray-900 border border-gray-800 rounded-xl py-2 px-3 text-xs text-white outline-none focus:border-pink-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pink-500 file:bg-opacity-20 file:text-pink-400 hover:file:bg-opacity-30 file:cursor-pointer transition">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-pink-500 hover:bg-pink-650 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center">
+                        <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Загрузить на сервер
+                    </button>
+                </form>
+                
+                <div class="border-t border-gray-800 pt-4 mt-6">
+                    <h3 class="text-xs font-bold text-gray-300 mb-3">
+                        Загруженные мемы ({{ memes|length }})
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3 max-h-[300px] overflow-y-auto pr-1">
+                        {% for meme in memes %}
+                        <div class="relative group rounded-xl overflow-hidden border border-gray-800 bg-gray-900 bg-opacity-50 aspect-square">
+                            <img src="/static/memes/{{ meme }}" alt="{{ meme }}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black bg-opacity-85 opacity-0 group-hover:opacity-100 transition flex flex-col justify-between p-2">
+                                <span class="text-[9px] text-gray-300 truncate font-mono" title="{{ meme }}">{{ meme }}</span>
+                                <form action="/admin/memes/delete" method="POST" class="w-full">
+                                    <input type="hidden" name="filename" value="{{ meme }}">
+                                    <button type="submit" class="w-full py-1 bg-red-500 hover:bg-red-650 text-white rounded text-[10px] font-semibold transition flex items-center justify-center">
+                                        <i class="fa-solid fa-trash mr-1"></i> Удалить
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="text-xs text-gray-500 text-center py-6 col-span-2">Мемы не загружены</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt History -->
+            <div class="p-6 rounded-2xl glass-card">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fa-solid fa-history mr-2 text-pink-500"></i> История изменений промпта
+                </h2>
+                <p class="text-xs text-gray-400 mb-6">Каждый раз при изменении промпта создается резервная копия. Вы можете откатиться к старой версии в один клик.</p>
+                
+                <div class="space-y-4">
+                    {% for item in prompt_history %}
+                    <div class="p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850 flex flex-col justify-between space-y-3">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-bold text-pink-400">Версия #{{ item.id }}</span>
+                            <span class="text-xs text-gray-500">{{ item.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                        </div>
+                        <div class="text-xs text-gray-400 line-clamp-3 font-mono bg-gray-950 p-2 rounded">
+                            {{ item.prompt_text }}
+                        </div>
+                        <form action="/admin/config/revert" method="POST">
+                            <input type="hidden" name="prompt_id" value="{{ item.id }}">
+                            <button type="submit" class="w-full py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs font-semibold border border-gray-700 transition">
+                                <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Восстановить промпт
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-gray-500 text-center py-6">История изменений пуста</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

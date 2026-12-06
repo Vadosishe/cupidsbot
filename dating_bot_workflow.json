@@ -1,0 +1,835 @@
+{
+  "name": "📈 Dating Profile Rating Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "node-tg-trigger",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -200,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cond-start",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "cond-help",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/help",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "start_help"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cond-clear",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/clear",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "clear"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cond-analyze",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/analyze",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "analyze"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cond-photo",
+                    "leftValue": "={{ $json.message.photo }}",
+                    "operator": {
+                      "type": "array",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "photo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cond-text-not-empty",
+                    "leftValue": "={{ $json.message.text }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  },
+                  {
+                    "id": "cond-not-command",
+                    "leftValue": "={{ $json.message.text.startsWith('/') }}",
+                    "rightValue": false,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "caption"
+            }
+          ]
+        }
+      },
+      "id": "node-route-message",
+      "name": "Route Message",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        50,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "👋 *Привет! Я бот для оценки твоей анкеты на сайтах знакомств.*\n\nЯ проанализирую твой профиль с помощью ИИ по следующим критериям:\n1️⃣ Внешность (лукмаксинг)\n2️⃣ Качество и композиция фото\n3️⃣ Архетип и вайб на фото\n4️⃣ Описание анкеты\n5️⃣ Стиль одежды\n\n📸 *Как начать:*\n1. Пришли мне от *1 до 5 скриншотов* своего профиля/фотографий.\n2. (Опционально) Пришли описание анкеты обычным текстом или в подписи к фото.\n3. Когда загрузишь все фото, отправь команду */analyze*, и я подготовлю подробный разбор!\n\n🧹 *Для очистки сессии отправь команду /clear.*",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-send-welcome",
+      "name": "Send Welcome Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM user_photos WHERE chat_id = $1; DELETE FROM user_sessions WHERE chat_id = $1;",
+        "additionalFields": {
+          "queryParams": "={{ $json.message.chat.id }}"
+        }
+      },
+      "id": "node-clear-db",
+      "name": "Clear Database Session",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        250
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "iNdAApfJrxOy4PL2",
+          "name": "local postgres cupidbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Route Message\"].json.message.chat.id }}",
+        "text": "🧹 *Сессия очищена!* Все загруженные фотографии удалены. Можешь начать заново, прислав новые скриншоты.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-send-clear",
+      "name": "Send Clear Confirmation",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        250
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT file_id, (SELECT caption FROM user_sessions WHERE chat_id = $1) as caption FROM user_photos WHERE chat_id = $1 ORDER BY created_at ASC LIMIT 5;",
+        "additionalFields": {
+          "queryParams": "={{ $json.message.chat.id }}"
+        }
+      },
+      "id": "node-get-photos-db",
+      "name": "Get Photos From DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        450
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "iNdAApfJrxOy4PL2",
+          "name": "local postgres cupidbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-has-files",
+              "leftValue": "={{ $json.file_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-check-photos-exist",
+      "name": "Check If Photos Exist",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Route Message\"].json.message.chat.id }}",
+        "text": "⚠️ *У тебя еще нет загруженных фотографий!* Пожалуйста, сначала пришли мне от 1 до 5 скриншотов своей анкеты, а затем отправь /analyze.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-send-no-photos",
+      "name": "Send No Photos Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        700,
+        560
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "file_id",
+        "options": {
+          "limit": 1
+        }
+      },
+      "id": "node-limit-one-alert",
+      "name": "Get One Photo for Alert",
+      "type": "n8n-nodes-base.itemLists",
+      "typeVersion": 3.1,
+      "position": [
+        700,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Route Message\"].json.message.chat.id }}",
+        "text": "🔄 *Начинаю анализ твоего профиля. Это займет около 20-40 секунд, пожалуйста, подожди...*",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-send-analyzing",
+      "name": "Send Analyzing Status",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        320
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "id": "node-download-photo",
+      "name": "Download Photo From TG",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        700,
+        450
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Проанализируй эти скриншоты анкеты. Описание анкеты от пользователя: {{ $json.caption || \"не указано\" }}",
+        "options": {
+          "systemMessage": "=Ты — профессиональный ИИ-ассистент по разбору профилей в дейтинг-приложениях (Tinder, Bumble, Mamba и др.). Твоя задача — проанализировать скриншоты анкеты и фотографии пользователя, а также текстовое описание (если оно предоставлено).\n\nПроведи глубокий разбор по следующим критериям:\n1. Внешность (лукмаксинг)\n2. Качество фотографий\n3. Архетип на фото\n4. Описание анкеты (если есть)\n5. Стиль одежды\n\nСформируй подробный структурированный ответ на русском языке строго по следующему шаблону. Не добавляй лишних приветствий, пиши в разметке Markdown, информативно, честно и по делу.\n\nШаблон ответа:\n\n⚛️ **Архетипы**\n• **Основные архетипы:** [Название архетипа] — [Оценка/10] (краткое пояснение почему)\n• **Вторичные архетипы:** [Название архетипа] — [Оценка/10]\n• **Нераскрытые архетипы:** [Название архетипа] — [Оценка/10]\n\n👙 **Стиль и вайб**\n• **Основные стили:** [Перечисление стилей, например: Y2K, Indie, Classic, Casual] (какой вайб передают фото)\n\n👶 **Лукмаксинг-анализ**\n• **Сильные стороны:**\n- [Сила 1]\n- [Сила 2]\n• **Слабые стороны:**\n- [Слабость 1]\n- [Слабость 2]\n\n🖼 **Качество фото**\n**Техническое качество:** [Оценка/10]\n• **Плюсы:**\n- [Плюс 1]\n- [Плюс 2]\n• **Минусы:**\n- [Минус 1]\n- [Минус 2]\n\n📊 **Dating Market Analysis (Анализ рынка)**\n• **На кого будет заходить:**\n- **Очень сильно:** [Типажи девушек, возраст, ЦА]\n- **Средне:** [Типажи]\n- **Слабо:** [Типажи]\n\n📈 **SMV по анкете (Dating Value)**\n• **Внешность:** [Оценка/10]\n• **Массовая привлекательность:** [Оценка/10]\n• **Нишевая привлекательность:** [Оценка/10]\n\n💎 **Главная сила анкеты:**\n[В чем ключевое преимущество профиля, например: сильный визуальный персонаж/вайб]\n\n⚠️ **Главная проблема анкеты:**\n[Что тянет профиль вниз или отталкивает целевую аудиторию]\n\n🎯 **Итоговый вердикт и рекомендации:**\n[Краткое резюме и конкретные шаги: что переснять, что убрать, что добавить в описание, чтобы повысить конверсию]",
+          "passthroughBinaryImages": true
+        }
+      },
+      "id": "node-ai-agent",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        900,
+        450
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini-3.1-flash-lite",
+          "mode": "list"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "id": "node-openai-chat-model",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        900,
+        600
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "jLPujCGBRlUgvLnp",
+          "name": "Tavio"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Route Message\"].json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-send-analysis",
+      "name": "Send Analysis Result",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1150,
+        450
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM user_photos WHERE chat_id = $1; DELETE FROM user_sessions WHERE chat_id = $1;",
+        "additionalFields": {
+          "queryParams": "={{ $node[\"Route Message\"].json.message.chat.id }}"
+        }
+      },
+      "id": "node-cleanup-db",
+      "name": "Clear DB Session After Run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        1350,
+        450
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "iNdAApfJrxOy4PL2",
+          "name": "local postgres cupidbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_photos (chat_id, file_id) VALUES ($1, $2);",
+        "additionalFields": {
+          "queryParams": "={{ $json.message.chat.id }},{{ $json.message.photo[$json.message.photo.length - 1].file_id }}"
+        }
+      },
+      "id": "node-save-photo",
+      "name": "Save Photo to DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        750
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "iNdAApfJrxOy4PL2",
+          "name": "local postgres cupidbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_sessions (chat_id, caption) VALUES ($1, $2) ON CONFLICT (chat_id) DO UPDATE SET caption = CASE WHEN EXCLUDED.caption IS NOT NULL AND EXCLUDED.caption <> '' THEN EXCLUDED.caption ELSE user_sessions.caption END;",
+        "additionalFields": {
+          "queryParams": "={{ $node[\"Route Message\"].json.message.chat.id }},{{ $node[\"Route Message\"].json.message.caption }}"
+        }
+      },
+      "id": "node-save-caption-cond",
+      "name": "Save Caption to DB (Conditional)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        750
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "iNdAApfJrxOy4PL2",
+          "name": "local postgres cupidbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) as count FROM user_photos WHERE chat_id = $1;",
+        "additionalFields": {
+          "queryParams": "={{ $node[\"Route Message\"].json.message.chat.id }}"
+        }
+      },
+      "id": "node-count-photos",
+      "name": "Count User Photos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        750
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "iNdAApfJrxOy4PL2",
+          "name": "local postgres cupidbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Route Message\"].json.message.chat.id }}",
+        "text": "📸 *Фото получено!* (Всего загружено: {{ $json.count }}/5)\n\nПришли еще фотографии или отправь команду */analyze*, чтобы запустить разбор.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-send-photo-received",
+      "name": "Send Photo Received Confirmation",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        750
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_sessions (chat_id, caption) VALUES ($1, $2) ON CONFLICT (chat_id) DO UPDATE SET caption = EXCLUDED.caption;",
+        "additionalFields": {
+          "queryParams": "={{ $json.message.chat.id }},{{ $json.message.text }}"
+        }
+      },
+      "id": "node-save-caption-text",
+      "name": "Save Text Caption to DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        950
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "iNdAApfJrxOy4PL2",
+          "name": "local postgres cupidbot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Route Message\"].json.message.chat.id }}",
+        "text": "📝 *Описание анкеты сохранено!*\n\nТеперь пришли от 1 до 5 скриншотов своей анкеты, а затем отправь команду */analyze* для запуска разбора.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "node-send-caption-saved",
+      "name": "Send Caption Saved Confirmation",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        950
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "vL25Q7irpe0N78L1",
+          "name": "@your_bot_username"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const newBinary = {};\nconst allItems = $input.all();\nlet caption = \"\";\n\nif (allItems.length > 0) {\n  caption = allItems[0].json.caption || \"\";\n}\n\nallItems.forEach((item, index) => {\n  if (item.binary) {\n    const binaryKeys = Object.keys(item.binary);\n    if (binaryKeys.length > 0) {\n      const mainKey = binaryKeys[0];\n      newBinary[`data_${index}`] = item.binary[mainKey];\n    }\n  }\n});\n\nreturn [{\n  json: {\n    caption: caption\n  },\n  binary: newBinary\n}];"
+      },
+      "id": "node-merge-photos",
+      "name": "Merge Photos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        450
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Route Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Message": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clear Database Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Photos From DB",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Photo to DB",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Text Caption to DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear Database Session": {
+      "main": [
+        [
+          {
+            "node": "Send Clear Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Photos From DB": {
+      "main": [
+        [
+          {
+            "node": "Check If Photos Exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Photos Exist": {
+      "main": [
+        [
+          {
+            "node": "Download Photo From TG",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get One Photo for Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send No Photos Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get One Photo for Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Analyzing Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Photo From TG": {
+      "main": [
+        [
+          {
+            "node": "Merge Photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Analysis Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Analysis Result": {
+      "main": [
+        [
+          {
+            "node": "Clear DB Session After Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Photo to DB": {
+      "main": [
+        [
+          {
+            "node": "Save Caption to DB (Conditional)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Caption to DB (Conditional)": {
+      "main": [
+        [
+          {
+            "node": "Count User Photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count User Photos": {
+      "main": [
+        [
+          {
+            "node": "Send Photo Received Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Text Caption to DB": {
+      "main": [
+        [
+          {
+            "node": "Send Caption Saved Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Photos": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

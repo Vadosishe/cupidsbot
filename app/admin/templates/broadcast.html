@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Сервис Рассылок — CupidBot{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Массовая рассылка сообщений</h1>
+        <p class="text-gray-400 text-sm mt-1">Отправляйте новости, специальные предложения и уведомления собранным лидам прямо через Telegram</p>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Broadcast Creator Form -->
+        <div class="lg:col-span-2 space-y-6">
+            <form action="/admin/broadcast" method="POST" class="p-6 rounded-2xl glass-card space-y-6">
+                <!-- Target Audience -->
+                <div>
+                    <label for="targets" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Целевая аудитория</label>
+                    <select name="targets" id="targets" required
+                            class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition">
+                        <option value="all">Все зарегистрированные пользователи</option>
+                        <option value="active">Только активные пользователи (кто не заблокировал бота)</option>
+                        <option value="not_analyzed">Пользователи, которые запустили бота, но ни разу не сделали анализ</option>
+                    </select>
+                </div>
+                
+                <!-- Message Text -->
+                <div>
+                    <label for="message_text" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Текст сообщения</label>
+                    <textarea name="message_text" id="message_text" rows="10" required placeholder="Введите текст сообщения для рассылки..."
+                              class="w-full bg-gray-900 border border-gray-800 rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition font-sans"></textarea>
+                    <p class="text-xs text-gray-500 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Поддерживает Telegram Markdown (жирный, курсив, ссылки).</p>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-3.5 rounded-xl font-semibold text-white glow-button">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> Запустить рассылку в фоне
+                </button>
+            </form>
+        </div>
+        
+        <!-- Broadcast History Panel -->
+        <div class="space-y-6">
+            <div class="p-6 rounded-2xl glass-card">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fa-solid fa-clock-rotate-left mr-2 text-pink-500"></i> История рассылок
+                </h2>
+                <p class="text-xs text-gray-400 mb-6">Статус и статистика отправки последних массовых рассылок.</p>
+                
+                <div class="space-y-4">
+                    {% for b in broadcasts %}
+                    <div class="p-4 rounded-xl bg-gray-900 bg-opacity-50 border border-gray-850 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">{{ b.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                            
+                            {% if b.status == 'completed' %}
+                            <span class="bg-green-500 bg-opacity-10 text-green-400 border border-green-900 text-[10px] font-bold px-2 py-0.5 rounded-full">Завершено</span>
+                            {% elif b.status == 'sending' %}
+                            <span class="bg-blue-500 bg-opacity-10 text-blue-400 border border-blue-900 text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">Отправка...</span>
+                            {% elif b.status == 'pending' %}
+                            <span class="bg-yellow-500 bg-opacity-10 text-yellow-400 border border-yellow-900 text-[10px] font-bold px-2 py-0.5 rounded-full">Ожидание</span>
+                            {% else %}
+                            <span class="bg-red-500 bg-opacity-10 text-red-400 border border-red-900 text-[10px] font-bold px-2 py-0.5 rounded-full">Ошибка</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="text-xs text-gray-300 line-clamp-3 bg-gray-950 p-2 rounded italic">
+                            {{ b.message_text }}
+                        </div>
+                        
+                        <div class="flex justify-between text-[11px] text-gray-400 pt-1 border-t border-gray-800">
+                            <span>Успешно: <strong class="text-green-400">{{ b.sent_count }}</strong></span>
+                            <span>Ошибок: <strong class="text-red-400">{{ b.failed_count }}</strong></span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-gray-500 text-center py-6">Рассылок еще не проводилось</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

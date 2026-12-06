@@ -1,0 +1,17 @@
+fastapi==0.111.0
+uvicorn==0.30.1
+aiogram>=3.29.0
+sqlalchemy==2.0.30
+psycopg2-binary==2.9.9
+jinja2==3.1.4
+httpx==0.27.0
+cryptography==42.0.8
+python-multipart==0.0.9
+python-dotenv==1.0.1
+bcrypt==4.0.1
+apscheduler==3.10.4
+reportlab==4.2.2
+Pillow==10.3.0
+weasyprint
+redis==5.0.4
+rq==1.16.1

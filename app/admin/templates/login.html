@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в панель CupidBot{% endblock %}
+
+{% block content %}
+<div class="flex justify-center items-center py-12">
+    <div class="w-full max-w-md p-8 rounded-2xl glass-card">
+        <div class="text-center mb-8">
+            <span class="text-4xl font-bold bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent glow-pink">
+                <i class="fa-solid fa-heart-pulse mr-2"></i>CupidBot
+            </span>
+            <p class="text-gray-400 text-sm mt-2">Панель управления ИИ-ботом знакомств</p>
+        </div>
+        
+        {% if error %}
+        <div class="bg-red-500 bg-opacity-10 border border-red-500 border-opacity-30 text-red-200 text-sm p-4 rounded-xl mb-6 flex items-center space-x-2">
+            <i class="fa-solid fa-circle-exclamation text-red-500 text-base"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+        
+        <form action="/admin/login" method="POST" class="space-y-6">
+            <div>
+                <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Email</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                        <i class="fa-solid fa-envelope"></i>
+                    </span>
+                    <input type="email" name="email" id="email" required placeholder="name@domain.com"
+                           class="w-full bg-gray-900 bg-opacity-50 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-3 pl-11 pr-4 text-sm outline-none transition text-white">
+                </div>
+            </div>
+            
+            <div>
+                <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Пароль</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <input type="password" name="password" id="password" required placeholder="••••••••"
+                           class="w-full bg-gray-900 bg-opacity-50 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-3 pl-11 pr-4 text-sm outline-none transition text-white">
+                </div>
+            </div>
+            
+            <button type="submit" class="w-full py-3.5 rounded-xl font-medium text-white glow-button mt-4">
+                Войти в систему <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

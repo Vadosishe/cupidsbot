@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Управление Администраторами — CupidBot{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Управление администраторами</h1>
+        <p class="text-gray-400 text-sm mt-1">Добавляйте сотрудников для управления настройками и промптами бота</p>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Admins List -->
+        <div class="lg:col-span-2 p-6 rounded-2xl glass-card">
+            <h2 class="text-xl font-bold mb-6 flex items-center">
+                <i class="fa-solid fa-users-gear mr-2 text-pink-500"></i> Зарегистрированные администраторы
+            </h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-800 text-gray-400 uppercase tracking-wider text-xs font-semibold">
+                            <th class="py-3 px-4">Email</th>
+                            <th class="py-3 px-4">Роль</th>
+                            <th class="py-3 px-4">Создан</th>
+                            <th class="py-3 px-4 text-right">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800 text-gray-300">
+                        {% for a in admins %}
+                        <tr class="hover:bg-gray-800 hover:bg-opacity-20 transition">
+                            <td class="py-3.5 px-4 font-bold text-white">{{ a.email }}</td>
+                            <td class="py-3.5 px-4">
+                                {% if a.role == 'super_admin' %}
+                                <span class="bg-purple-950 bg-opacity-50 text-purple-200 text-[10px] font-bold px-2.5 py-1 rounded-full border border-purple-900">Супер-админ</span>
+                                {% else %}
+                                <span class="bg-gray-800 text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-gray-700">Администратор</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-4 text-gray-400 text-xs">{{ a.created_at.strftime('%d.%m.%Y') }}</td>
+                            <td class="py-3.5 px-4 text-right">
+                                {% if a.email != admin.email and a.role != 'super_admin' %}
+                                <form action="/admin/admins/delete" method="POST" onsubmit="return confirm('Вы действительно хотите лишить этого пользователя прав администратора?');" class="inline">
+                                    <input type="hidden" name="admin_id" value="{{ a.id }}">
+                                    <button type="submit" class="text-red-400 hover:text-red-500 transition text-sm px-2 py-1">
+                                        <i class="fa-solid fa-trash"></i> Удалить
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-gray-600 text-xs italic">Недоступно</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Add Admin Form -->
+        <div class="p-6 rounded-2xl glass-card">
+            <h2 class="text-xl font-bold mb-4 flex items-center text-pink-400">
+                <i class="fa-solid fa-user-plus mr-2 text-base"></i> Создать администратора
+            </h2>
+            <p class="text-xs text-gray-400 mb-6">Введите почту и задайте надежный пароль для нового администратора.</p>
+            
+            <form action="/admin/admins" method="POST" class="space-y-4">
+                <div>
+                    <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Email</label>
+                    <input type="email" name="email" id="email" required placeholder="name@domain.com"
+                           class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-2.5 px-4 text-sm outline-none transition text-white">
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Пароль</label>
+                    <input type="password" name="password" id="password" required placeholder="••••••••"
+                           class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-2.5 px-4 text-sm outline-none transition text-white">
+                </div>
+                
+                <div>
+                    <label for="role" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Уровень прав</label>
+                    <select name="role" id="role" required
+                            class="w-full bg-gray-900 border border-gray-800 rounded-xl py-2.5 px-4 text-sm text-white outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition">
+                        <option value="admin">Администратор (изменение текстов и рассылки)</option>
+                        <option value="super_admin">Супер-админ (полный доступ + управление админами)</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="w-full py-3 rounded-xl font-semibold text-white glow-button mt-4">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Зарегистрировать
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

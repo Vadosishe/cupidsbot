@@ -1,0 +1,463 @@
+@page {
+    size: A4;
+    margin: 0;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    background-color: #050505;
+    color: #ffffff;
+    -webkit-print-color-adjust: exact;
+}
+
+/* Page Setup */
+.page {
+    width: 210mm;
+    height: 297mm;
+    page-break-after: always;
+    box-sizing: border-box;
+    padding: 15mm 15mm;
+    position: relative;
+    background-color: #050505;
+    overflow: hidden;
+}
+
+/* Typography */
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Montserrat';
+    src: url('../fonts/Montserrat-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+h1, h2, h3, h4 {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: bold;
+}
+
+/* Header */
+.header {
+    margin-bottom: 6mm;
+}
+.header-title {
+    font-size: 16pt;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+.header-subtitle {
+    font-size: 7.5pt;
+    color: #888888;
+    letter-spacing: 1px;
+}
+.header-divider {
+    height: 1px;
+    background-color: #222222;
+    margin-top: 8px;
+}
+
+/* Footer */
+.footer {
+    position: absolute;
+    bottom: 12mm;
+    left: 15mm;
+    right: 15mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    color: #666666;
+    border-top: 1px solid #1c1c1c;
+    padding-top: 8px;
+}
+.footer a {
+    color: #888888;
+    text-decoration: none;
+    font-weight: bold;
+}
+.footer a:hover {
+    color: #3b82f6;
+}
+
+/* Grid Layouts */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+.full-width {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+/* Glass Cards */
+.card {
+    background-color: #121212;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+.card-title {
+    font-size: 8.5pt;
+    font-weight: bold;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+}
+
+/* Theme Colors */
+.text-blue { color: #3b82f6; stroke: #3b82f6; }
+.text-gold { color: #fbbf24; stroke: #fbbf24; }
+.text-red { color: #f87171; stroke: #f87171; }
+.text-purple { color: #a855f7; stroke: #a855f7; }
+.text-green { color: #10b981; stroke: #10b981; }
+.text-cyan { color: #06b6d4; stroke: #06b6d4; }
+
+svg.text-blue [fill="currentColor"] { fill: #3b82f6; }
+svg.text-gold [fill="currentColor"] { fill: #fbbf24; }
+svg.text-red [fill="currentColor"] { fill: #f87171; }
+svg.text-purple [fill="currentColor"] { fill: #a855f7; }
+svg.text-green [fill="currentColor"] { fill: #10b981; }
+svg.text-cyan [fill="currentColor"] { fill: #06b6d4; }
+
+/* Progress Bars */
+.progress-container {
+    margin-bottom: 14px;
+}
+.progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+.progress-label-name {
+    color: #ffffff;
+}
+.progress-label-val {
+    color: #ffffff;
+}
+.progress-bar-bg {
+    height: 4px;
+    background-color: #222222;
+    border-radius: 2px;
+    overflow: hidden;
+    width: 100%;
+}
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+}
+.bg-blue { background-color: #3b82f6; }
+.bg-gold { background-color: #fbbf24; }
+.bg-red { background-color: #ef4444; }
+.bg-purple { background-color: #a855f7; }
+.bg-green { background-color: #10b981; }
+.bg-cyan { background-color: #06b6d4; }
+
+/* Card Description Text */
+.card-desc {
+    font-size: 7.5pt;
+    color: #cccccc;
+    line-height: 1.4;
+    margin-top: auto;
+}
+.card-desc-secondary {
+    font-size: 7.5pt;
+    color: #888888;
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+
+/* Circular/Donut Indicators */
+.donut-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    justify-items: center;
+    align-items: center;
+    padding: 10px 0;
+}
+.donut-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 80px;
+}
+.donut-svg-wrapper {
+    position: relative;
+    width: 50px;
+    height: 50px;
+}
+.donut-val-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 8.5pt;
+    font-weight: bold;
+    color: #ffffff;
+}
+.donut-label {
+    font-size: 6.5pt;
+    color: #888888;
+    margin-top: 8px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+/* Page 1 Verdict Card Layout */
+.profile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+.avatar-container {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+.avatar-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.avatar-glow {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 1.5px solid #3b82f6;
+    box-sizing: border-box;
+}
+.wireframe-head-img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+}
+.wireframe-body-img {
+    width: 50px;
+    height: 110px;
+    object-fit: contain;
+}
+.wireframe-coat-img {
+    width: 55px;
+    height: 75px;
+    object-fit: contain;
+}
+.wireframe-camera-img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.verdict-info {
+    margin-bottom: 15px;
+}
+.verdict-title {
+    font-size: 8pt;
+    color: #ffffff;
+    font-weight: bold;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+}
+.verdict-value {
+    font-size: 11pt;
+    font-weight: bold;
+}
+.verdict-potential-label {
+    font-size: 7.5pt;
+    color: #888888;
+    margin-top: 4px;
+}
+
+.kpi-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    border-top: 1px solid #1c1c1c;
+    padding-top: 12px;
+}
+.kpi-item {
+    text-align: center;
+    flex: 1;
+}
+.kpi-val {
+    font-size: 13pt;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 2px;
+}
+.kpi-name {
+    font-size: 6.5pt;
+    color: #666666;
+    font-weight: bold;
+}
+
+/* Page 1 Resume HTML format */
+.resume-list {
+    margin-top: 5px;
+}
+.resume-item {
+    margin-bottom: 10px;
+}
+.resume-label {
+    font-size: 7.5pt;
+    color: #888888;
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+.resume-val {
+    font-size: 8pt;
+    color: #ffffff;
+    line-height: 1.3;
+}
+.resume-desc-divider {
+    height: 1px;
+    background-color: #222222;
+    margin: 12px 0 10px 0;
+}
+
+/* Recommendations styling */
+.rec-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+.rec-number-badge {
+    background-color: #fbbf24;
+    color: #050505;
+    font-size: 8pt;
+    font-weight: bold;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.rec-text {
+    font-size: 8pt;
+    color: #ffffff;
+    line-height: 1.3;
+    font-weight: bold;
+}
+
+/* Page 3 Norwood styling */
+.norwood-info {
+    margin-bottom: 12px;
+}
+.norwood-row {
+    font-size: 7.8pt;
+    color: #cccccc;
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+/* Page 3 Weaknesses list styling */
+.weakness-list {
+    margin-top: 8px;
+    margin-bottom: 12px;
+}
+.weakness-item {
+    font-size: 7.5pt;
+    color: #cccccc;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    padding-left: 10px;
+    text-indent: -10px;
+}
+
+/* Page 3 Dating Market targets list */
+.market-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.market-info {
+    margin-left: 15px;
+}
+.market-title {
+    font-size: 8pt;
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+.market-text {
+    font-size: 7.5pt;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.card-icon {
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    vertical-align: middle;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* Card Layout Redesign: 2-Column Body */
+.card-body-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.card-body-text {
+    flex: 1;
+    padding-right: 12px;
+}
+
+.card-body-visual {
+    flex-shrink: 0;
+    width: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: right;
+}
+
+.card-body-clear {
+    display: none;
+}
+
+.wireframe-svg {
+    width: 70px;
+    height: 70px;
+}
+
+/* Neon Glow Effect for SVGs */
+.glow-svg {
+    /* filter: drop-shadow(0 0 3px currentColor); - Unsupported in WeasyPrint */
+}
+
+/* Emoji images for card titles */
+.title-emoji {
+    height: 1.25em;
+    width: auto;
+    margin-right: 8px;
+    vertical-align: middle;
+    display: inline-block;
+}

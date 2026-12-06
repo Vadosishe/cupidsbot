@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Управление пользователями — CupidBot{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center flex-wrap gap-4">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight">Пользователи бота</h1>
+            <p class="text-gray-400 text-sm mt-1">Просматривайте базу данных пользователей, источники их переходов и активность</p>
+        </div>
+        <div class="flex space-x-3">
+            <span class="px-4 py-2 bg-gray-800 bg-opacity-50 text-gray-300 text-sm font-semibold rounded-xl border border-gray-750">
+                Всего пользователей: <strong class="text-pink-400 ml-1">{{ total_users }}</strong>
+            </span>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="p-6 rounded-2xl glass-card">
+        <form method="GET" action="/admin/users" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <!-- Search -->
+            <div>
+                <label for="search" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Поиск</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </span>
+                    <input type="text" name="search" id="search" value="{{ search }}" placeholder="Имя, @username или ID..."
+                           class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-2 pl-9 pr-4 text-xs outline-none text-white">
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div>
+                <label for="status_filter" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Статус</label>
+                <select name="status_filter" id="status_filter"
+                        class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-2 px-3 text-xs outline-none text-white">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Все статусы</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Активен</option>
+                    <option value="unsubscribed" {% if status_filter == 'unsubscribed' %}selected{% endif %}>Отписан</option>
+                </select>
+            </div>
+
+            <!-- Source Filter -->
+            <div>
+                <label for="source_filter" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">Источник (UTM)</label>
+                <select name="source_filter" id="source_filter"
+                        class="w-full bg-gray-900 border border-gray-800 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 rounded-xl py-2 px-3 text-xs outline-none text-white">
+                    <option value="all" {% if source_filter == 'all' %}selected{% endif %}>Все источники</option>
+                    {% for src in unique_sources %}
+                    <option value="{{ src }}" {% if source_filter == src %}selected{% endif %}>{{ src }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex space-x-2">
+                <button type="submit" class="flex-grow py-2 rounded-xl text-xs font-medium text-white glow-button">
+                    Применить <i class="fa-solid fa-filter ml-1 text-[10px]"></i>
+                </button>
+                <a href="/admin/users" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl border border-gray-750 transition flex items-center justify-center">
+                    Сбросить
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="p-6 rounded-2xl glass-card overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+            <thead>
+                <tr class="border-b border-gray-800 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    <th class="py-4 px-3">Пользователь</th>
+                    <th class="py-4 px-3">Telegram ID</th>
+                    <th class="py-4 px-3">Источник</th>
+                    <th class="py-4 px-3">Статус</th>
+                    <th class="py-4 px-3">Регистрация</th>
+                    <th class="py-4 px-3 text-center">Оценок</th>
+                    <th class="py-4 px-3">Баланс</th>
+                    <th class="py-4 px-3">Фото сессии</th>
+                    <th class="py-4 px-3">ID архивных фото</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-800 divide-opacity-50 text-sm text-gray-300">
+                {% for u in users %}
+                <tr class="hover:bg-gray-900 hover:bg-opacity-20 transition">
+                    <!-- User Info & Link -->
+                    <td class="py-4 px-3">
+                        <div class="flex items-center space-x-3">
+                            <span class="p-2 bg-purple-500 bg-opacity-10 text-purple-400 rounded-lg text-xs">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <div>
+                                <span class="block text-sm font-semibold text-white">{{ u.first_name }}</span>
+                                {% if u.username %}
+                                <a href="https://t.me/{{ u.username }}" target="_blank" class="text-xs text-pink-400 hover:text-pink-300 transition hover:underline">
+                                    @{{ u.username }} <i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-0.5"></i>
+                                </a>
+                                {% else %}
+                                <a href="tg://user?id={{ u.chat_id }}" class="text-xs text-gray-500 hover:text-gray-400 transition hover:underline">
+                                    Написать в TG <i class="fa-solid fa-comment text-[9px] ml-0.5"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Telegram ID -->
+                    <td class="py-4 px-3 font-mono text-xs">{{ u.chat_id }}</td>
+
+                    <!-- Source -->
+                    <td class="py-4 px-3">
+                        <span class="px-2 py-1 bg-gray-800 bg-opacity-50 text-gray-300 rounded-lg border border-gray-750 text-xs">
+                            {{ u.source }}
+                        </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td class="py-4 px-3">
+                        {% if u.status == 'active' %}
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-500 bg-opacity-10 text-green-400 border border-green-500 border-opacity-20">
+                            <span class="w-1.5 h-1.5 mr-1.5 bg-green-400 rounded-full animate-pulse"></span>
+                            Активен
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-800 bg-opacity-50 text-gray-400 border border-gray-700">
+                            Отписан
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Created At -->
+                    <td class="py-4 px-3 text-xs text-gray-400">
+                        {{ u.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </td>
+
+                    <!-- Analyses Count -->
+                    <td class="py-4 px-3 text-center">
+                        {% if u.analysis_count > 0 %}
+                        <span class="font-bold text-white">{{ u.analysis_count }}</span>
+                        {% else %}
+                        <span class="text-gray-600">0</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Balance -->
+                    <td class="py-4 px-3">
+                        <form action="/admin/users/{{ u.chat_id }}/update_balance" method="POST" class="flex items-center space-x-1.5">
+                            <input type="number" name="balance" value="{{ u.balance }}" min="0" max="9999" required
+                                   class="w-16 bg-gray-900 border border-gray-800 focus:border-pink-500 rounded-lg py-1 px-2 text-xs text-white text-center outline-none transition">
+                            <button type="submit" class="p-1 bg-pink-500 bg-opacity-20 hover:bg-opacity-35 text-pink-400 rounded transition" title="Сохранить баланс">
+                                <i class="fa-solid fa-floppy-disk text-xs"></i>
+                            </button>
+                        </form>
+                    </td>
+
+                    <!-- Session Photos -->
+                    <td class="py-4 px-3">
+                        {% if u.photo_ids %}
+                        <div class="group relative inline-block cursor-help">
+                            <span class="px-2.5 py-1 bg-pink-500 bg-opacity-10 text-pink-400 rounded-lg border border-pink-500 border-opacity-20 text-xs font-bold">
+                                {{ u.photo_ids|length }} фото
+                            </span>
+                            <!-- Tooltip with file IDs -->
+                            <div class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 bg-gray-950 border border-gray-800 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition duration-300 z-50 text-xs font-mono space-y-1">
+                                <p class="text-gray-400 border-b border-gray-900 pb-1 mb-1 font-sans font-bold">Текущая сессия (File IDs):</p>
+                                {% for fid in u.photo_ids %}
+                                <div class="truncate text-[10px] text-gray-300" title="{{ fid }}">{{ fid }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <span class="text-xs text-gray-600">Нет фото</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Historical Photo IDs -->
+                    <td class="py-4 px-3">
+                        {% if u.historical_photo_ids %}
+                        <div class="group relative inline-block cursor-help">
+                            <span class="px-2.5 py-1 bg-purple-500 bg-opacity-10 text-purple-400 rounded-lg border border-purple-500 border-opacity-20 text-xs font-bold">
+                                {{ u.historical_photo_ids|length }} фото
+                            </span>
+                            <!-- Tooltip with file IDs -->
+                            <div class="pointer-events-none absolute bottom-full right-0 mb-2 w-72 p-3 bg-gray-950 border border-gray-800 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition duration-300 z-50 text-xs font-mono space-y-1">
+                                <p class="text-gray-400 border-b border-gray-900 pb-1 mb-1 font-sans font-bold">Архивные фото (File IDs):</p>
+                                <div class="max-h-40 overflow-y-auto space-y-1 pr-1">
+                                    {% for fid in u.historical_photo_ids %}
+                                    <div class="truncate text-[10px] text-gray-300" title="{{ fid }}">{{ fid }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <span class="text-xs text-gray-600">Нет архива</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="py-12 text-center text-gray-500">
+                        <div class="flex flex-col items-center justify-center space-y-3">
+                            <i class="fa-solid fa-users-slash text-4xl text-gray-750"></i>
+                            <p>Пользователи не найдены.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="flex justify-center items-center space-x-4">
+        {% if page > 1 %}
+        <a href="/admin/users?page={{ page - 1 }}&status_filter={{ status_filter }}&source_filter={{ source_filter }}&search={{ search }}" 
+           class="px-4 py-2 bg-gray-800 hover:bg-gray-750 text-gray-300 text-sm font-semibold rounded-xl border border-gray-700 transition">
+            <i class="fa-solid fa-chevron-left mr-1"></i> Назад
+        </a>
+        {% else %}
+        <button class="px-4 py-2 bg-gray-900 text-gray-600 text-sm font-semibold rounded-xl border border-gray-850 cursor-not-allowed" disabled>
+            <i class="fa-solid fa-chevron-left mr-1"></i> Назад
+        </button>
+        {% endif %}
+        
+        <span class="text-sm text-gray-400 font-medium">Страница {{ page }} из {{ total_pages }}</span>
+        
+        {% if page < total_pages %}
+        <a href="/admin/users?page={{ page + 1 }}&status_filter={{ status_filter }}&source_filter={{ source_filter }}&search={{ search }}" 
+           class="px-4 py-2 bg-gray-800 hover:bg-gray-750 text-gray-300 text-sm font-semibold rounded-xl border border-gray-700 transition">
+            Вперед <i class="fa-solid fa-chevron-right ml-1"></i>
+        </a>
+        {% else %}
+        <button class="px-4 py-2 bg-gray-900 text-gray-600 text-sm font-semibold rounded-xl border border-gray-850 cursor-not-allowed" disabled>
+            Вперед <i class="fa-solid fa-chevron-right ml-1"></i>
+        </button>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

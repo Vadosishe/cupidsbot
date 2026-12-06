@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}История оценок и Отчеты — CupidBot{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div>
+        <h1 class="text-3xl font-bold tracking-tight">Логи ИИ-разборов анкет</h1>
+        <p class="text-gray-400 text-sm mt-1">Просматривайте отчеты оценок, сгенерированные Gemini для ваших пользователей</p>
+    </div>
+    
+    <!-- Logs List -->
+    <div class="p-6 rounded-2xl glass-card space-y-6">
+        <div class="space-y-4">
+            {% for item in logs %}
+            <div class="p-5 rounded-xl bg-gray-900 bg-opacity-40 border border-gray-800 space-y-4">
+                <div class="flex justify-between items-center flex-wrap gap-2 pb-3 border-b border-gray-800 border-opacity-50">
+                    <div class="flex items-center space-x-3">
+                        <span class="p-2 bg-pink-500 bg-opacity-10 text-pink-400 rounded-lg text-sm font-bold">
+                            <i class="fa-solid fa-user-circle"></i>
+                        </span>
+                        <div>
+                            <span class="block text-sm font-bold text-white">{{ item.first_name }}</span>
+                            <span class="text-xs text-gray-400">
+                                {% if item.username != 'Unknown' %}
+                                @{{ item.username }}
+                                {% else %}
+                                chat_id: {{ item.chat_id }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs text-gray-500">
+                        <i class="fa-regular fa-clock mr-1"></i> {{ item.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </div>
+                </div>
+                
+                <!-- Rating Result Text -->
+                <div class="text-sm text-gray-300 whitespace-pre-line leading-relaxed font-sans bg-gray-950 bg-opacity-50 p-4 rounded-xl border border-gray-900 border-opacity-50 max-h-96 overflow-y-auto font-mono text-xs">
+                    {{ item.rating_result }}
+                </div>
+            </div>
+            {% else %}
+            <div class="py-12 text-center text-gray-500 flex flex-col items-center justify-center space-y-3">
+                <i class="fa-solid fa-wand-magic-sparkles text-4xl text-gray-700"></i>
+                <p>История пуста. В боте еще не проведено ни одной оценки.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div class="flex justify-center items-center space-x-4 pt-6 border-t border-gray-850">
+            {% if page > 1 %}
+            <a href="/admin/history?page={{ page - 1 }}" class="px-4 py-2 bg-gray-800 hover:bg-gray-750 text-gray-300 text-sm font-semibold rounded-xl border border-gray-700 transition">
+                <i class="fa-solid fa-chevron-left mr-1"></i> Назад
+            </a>
+            {% else %}
+            <button class="px-4 py-2 bg-gray-900 text-gray-600 text-sm font-semibold rounded-xl border border-gray-850 cursor-not-allowed" disabled>
+                <i class="fa-solid fa-chevron-left mr-1"></i> Назад
+            </button>
+            {% endif %}
+            
+            <span class="text-sm text-gray-400 font-medium">Страница {{ page }} из {{ total_pages }}</span>
+            
+            {% if page < total_pages %}
+            <a href="/admin/history?page={{ page + 1 }}" class="px-4 py-2 bg-gray-800 hover:bg-gray-750 text-gray-300 text-sm font-semibold rounded-xl border border-gray-700 transition">
+                Вперед <i class="fa-solid fa-chevron-right ml-1"></i>
+            </a>
+            {% else %}
+            <button class="px-4 py-2 bg-gray-900 text-gray-600 text-sm font-semibold rounded-xl border border-gray-850 cursor-not-allowed" disabled>
+                Вперед <i class="fa-solid fa-chevron-right ml-1"></i>
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

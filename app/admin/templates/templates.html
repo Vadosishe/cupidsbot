@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование шаблонов PDF - CupidBot Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent glow-pink">
+                <i class="fa-solid fa-code mr-2"></i>Редактор шаблонов PDF
+            </h1>
+            <p class="text-sm text-gray-400 mt-1">
+                Изменяйте структуру HTML и стили CSS генерируемых отчетов в реальном времени.
+            </p>
+        </div>
+    </div>
+
+    {% if request.query_params.get('success') %}
+    <div class="bg-emerald-950 bg-opacity-40 border border-emerald-500 text-emerald-300 px-4 py-3 rounded-lg flex items-center space-x-3 text-sm">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span>Шаблоны успешно сохранены и применены!</span>
+    </div>
+    {% endif %}
+
+    {% if request.query_params.get('error') %}
+    <div class="bg-red-950 bg-opacity-40 border border-red-500 text-red-300 px-4 py-3 rounded-lg flex items-center space-x-3 text-sm">
+        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+        <span>Ошибка при сохранении: {{ request.query_params.get('error') }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Tabs Header -->
+    <div class="flex border-b border-gray-800 space-x-2">
+        <button id="tab-html-btn" onclick="switchTab('html')" class="px-5 py-3 text-sm font-semibold rounded-t-lg border-b-2 border-pink-500 text-pink-400 bg-gray-900 bg-opacity-40 transition">
+            <i class="fa-brands fa-html5 mr-2 text-orange-500"></i>Шаблон HTML (pdf_report.html)
+        </button>
+        <button id="tab-css-btn" onclick="switchTab('css')" class="px-5 py-3 text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition">
+            <i class="fa-brands fa-css3-alt mr-2 text-blue-400"></i>Стили CSS (pdf_style.css)
+        </button>
+    </div>
+
+    <!-- Form for editing -->
+    <form action="/admin/templates" method="post" class="space-y-4">
+        <!-- HTML Editor Tab -->
+        <div id="tab-html" class="glass-card rounded-xl p-6 relative">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-xs text-gray-500 uppercase font-bold tracking-wider">
+                    Jinja2 + HTML разметка отчета
+                </span>
+                <span class="text-xs text-pink-400 font-mono">app/templates/pdf_report.html</span>
+            </div>
+            <textarea name="pdf_html" class="w-full h-[550px] bg-black bg-opacity-70 border border-gray-800 rounded-lg p-4 font-mono text-sm text-gray-300 focus:outline-none focus:border-pink-500 resize-y leading-relaxed" spellcheck="false">{{ pdf_html }}</textarea>
+        </div>
+
+        <!-- CSS Editor Tab -->
+        <div id="tab-css" class="glass-card rounded-xl p-6 relative hidden">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-xs text-gray-500 uppercase font-bold tracking-wider">
+                    CSS стили для верстки A4 WeasyPrint
+                </span>
+                <span class="text-xs text-pink-400 font-mono">app/static/pdf_style.css</span>
+            </div>
+            <textarea name="pdf_css" class="w-full h-[550px] bg-black bg-opacity-70 border border-gray-800 rounded-lg p-4 font-mono text-sm text-gray-300 focus:outline-none focus:border-pink-500 resize-y leading-relaxed" spellcheck="false">{{ pdf_css }}</textarea>
+        </div>
+
+        <!-- Save Button -->
+        <div class="flex justify-end space-x-4">
+            <button type="submit" class="glow-button text-white font-semibold py-3 px-8 rounded-lg text-sm flex items-center space-x-2">
+                <i class="fa-solid fa-floppy-disk text-base"></i>
+                <span>Сохранить изменения</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function switchTab(tab) {
+        const htmlBtn = document.getElementById('tab-html-btn');
+        const cssBtn = document.getElementById('tab-css-btn');
+        const htmlTab = document.getElementById('tab-html');
+        const cssTab = document.getElementById('tab-css');
+
+        if (tab === 'html') {
+            htmlTab.classList.remove('hidden');
+            cssTab.classList.add('hidden');
+            htmlBtn.className = "px-5 py-3 text-sm font-semibold rounded-t-lg border-b-2 border-pink-500 text-pink-400 bg-gray-900 bg-opacity-40 transition";
+            cssBtn.className = "px-5 py-3 text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition";
+        } else {
+            htmlTab.classList.add('hidden');
+            cssTab.classList.remove('hidden');
+            cssBtn.className = "px-5 py-3 text-sm font-semibold rounded-t-lg border-b-2 border-pink-500 text-pink-400 bg-gray-900 bg-opacity-40 transition";
+            htmlBtn.className = "px-5 py-3 text-sm font-semibold rounded-t-lg border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition";
+        }
+    }
+</script>
+{% endblock %}
